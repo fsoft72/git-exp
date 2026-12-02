@@ -1,7 +1,7 @@
 use crate::git::ops;
 use crate::i18n::{Language, tr};
 use crate::state::{AppState, QuickPickKind, QuickPickState};
-use crate::theme::{Codicon, VsCodeTheme, codicon_text_button, draw_inline_codicon};
+use crate::theme::{Codicon, pal, codicon_text_button, draw_inline_codicon};
 use egui::{Color32, CornerRadius, RichText, Stroke, Vec2};
 use std::time::Duration;
 
@@ -11,8 +11,8 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
         .exact_height(24.0)
         .frame(
             egui::Frame::NONE
-                .fill(VsCodeTheme::STATUS_BAR_BG)
-                .stroke(Stroke::new(1.0_f32, VsCodeTheme::BORDER))
+                .fill(pal().status_bar_bg)
+                .stroke(Stroke::new(1.0_f32, pal().border))
                 .inner_margin(egui::Margin::symmetric(8, 2)),
         )
         .show(ctx, |ui| {
@@ -25,7 +25,7 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                     Codicon::FolderOpened,
                     tr(lang, "Open Folder", "Apri Cartella"),
                     Color32::TRANSPARENT,
-                    VsCodeTheme::TEXT_PRIMARY,
+                    pal().text_primary,
                     Vec2::new(0.0, 20.0),
                     CornerRadius::same(2),
                 )
@@ -54,7 +54,7 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                         Codicon::GitBranch,
                         &branch_label,
                         Color32::TRANSPARENT,
-                        VsCodeTheme::TEXT_PRIMARY,
+                        pal().text_primary,
                         Vec2::new(0.0, 20.0),
                         CornerRadius::same(2),
                     )
@@ -79,7 +79,7 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                             Codicon::Sync,
                             &sync_lbl,
                             Color32::TRANSPARENT,
-                            VsCodeTheme::TEXT_PRIMARY,
+                            pal().text_primary,
                             Vec2::new(0.0, 20.0),
                             CornerRadius::same(2),
                         )
@@ -105,7 +105,7 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                             Codicon::CloudUpload,
                             tr(lang, "Publish Branch", "Pubblica Branch"),
                             Color32::TRANSPARENT,
-                            VsCodeTheme::TEXT_PRIMARY,
+                            pal().text_primary,
                             Vec2::new(0.0, 20.0),
                             CornerRadius::same(2),
                         )
@@ -136,7 +136,7 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                     ui.label(
                         RichText::new(tr(lang, "No Repository Open", "Nessun Repository Aperto"))
                             .size(11.5)
-                            .color(VsCodeTheme::TEXT_MUTED),
+                            .color(pal().text_muted),
                     );
                 }
 
@@ -150,18 +150,18 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                     ui.label(
                         RichText::new(&state.busy_label)
                             .size(11.0)
-                            .color(VsCodeTheme::TEXT_PRIMARY),
+                            .color(pal().text_primary),
                     );
                 }
 
                 // 4. Notifica Toast temporanea
                 if let Some((ref msg, ts)) = state.toast_notification {
                     if ts.elapsed() < Duration::from_secs(4) {
-                        draw_inline_codicon(ui, Codicon::Check, 14.0, VsCodeTheme::GIT_ADDED);
+                        draw_inline_codicon(ui, Codicon::Check, 14.0, pal().git_added);
                         ui.label(
                             RichText::new(msg)
                                 .size(11.5)
-                                .color(VsCodeTheme::GIT_ADDED),
+                                .color(pal().git_added),
                         );
                     }
                 }
@@ -174,7 +174,7 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                         Codicon::Warning,
                         first_line,
                         Color32::TRANSPARENT,
-                        VsCodeTheme::ERROR_RED,
+                        pal().error_red,
                         Vec2::new(0.0, 20.0),
                         CornerRadius::same(2),
                     )
@@ -201,7 +201,7 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                                     .color(if state.settings.show_output_panel {
                                         Color32::WHITE
                                     } else {
-                                        VsCodeTheme::TEXT_MUTED
+                                        pal().text_muted
                                     }),
                             )
                             .frame(false),
@@ -227,7 +227,7 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                                 state.status.stashes.len()
                             ),
                             Color32::TRANSPARENT,
-                            VsCodeTheme::TEXT_MUTED,
+                            pal().text_muted,
                             Vec2::new(0.0, 20.0),
                             CornerRadius::same(2),
                         )
@@ -250,10 +250,10 @@ pub fn render_status_bar(ctx: &egui::Context, state: &mut AppState) {
                         ui.label(
                             RichText::new(folder_name)
                                 .size(11.5)
-                                .color(VsCodeTheme::TEXT_MUTED),
+                                .color(pal().text_muted),
                         )
                         .on_hover_text(repo.display().to_string());
-                        draw_inline_codicon(ui, Codicon::Folder, 14.0, VsCodeTheme::TEXT_MUTED);
+                        draw_inline_codicon(ui, Codicon::Folder, 14.0, pal().text_muted);
                     }
                 });
             });

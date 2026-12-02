@@ -1,6 +1,6 @@
 use crate::i18n::tr;
 use crate::state::AppState;
-use crate::theme::VsCodeTheme;
+use crate::theme::pal;
 use crate::ui::graph_view::{draw_graph_cell, draw_ref_badges, graph_column_width, max_lane_of};
 use egui::{Align2, CornerRadius, FontFamily, FontId, Rect, RichText, Sense, Vec2, pos2};
 
@@ -46,7 +46,7 @@ fn render_toolbar(ui: &mut egui::Ui, state: &mut AppState) {
         ui.label(
             RichText::new("Branch:")
                 .size(12.0)
-                .color(VsCodeTheme::TEXT_PRIMARY),
+                .color(pal().text_primary),
         );
         egui::ComboBox::from_id_salt("graph_details_branch")
             .width(260.0)
@@ -115,7 +115,7 @@ fn render_table(ui: &mut egui::Ui, state: &mut AppState) {
             Align2::LEFT_CENTER,
             label,
             hdr_font.clone(),
-            VsCodeTheme::TEXT_MUTED,
+            pal().text_muted,
         );
     }
     ui.separator();
@@ -128,7 +128,7 @@ fn render_table(ui: &mut egui::Ui, state: &mut AppState) {
                 RichText::new(tr(lang, "No commits to show", "Nessun commit da mostrare"))
                     .size(12.0)
                     .italics()
-                    .color(VsCodeTheme::TEXT_MUTED),
+                    .color(pal().text_muted),
             );
         });
         return;
@@ -154,20 +154,20 @@ fn render_table(ui: &mut egui::Ui, state: &mut AppState) {
                     ui.painter().rect_filled(
                         rect,
                         CornerRadius::ZERO,
-                        VsCodeTheme::LIST_ACTIVE_SELECTION_BG,
+                        pal().list_active_selection_bg,
                     );
                 } else if resp.hovered() {
                     ui.painter()
-                        .rect_filled(rect, CornerRadius::ZERO, VsCodeTheme::LIST_HOVER_BG);
+                        .rect_filled(rect, CornerRadius::ZERO, pal().list_hover_bg);
                 }
 
                 let cols = column_rects(rect, graph_w);
                 let painter = ui.painter();
                 draw_graph_cell(&painter.with_clip_rect(cols.graph), rect, prev, commit);
                 let cells = [
-                    (cols.date, format_date(&commit.iso_date), &font, VsCodeTheme::TEXT_MUTED),
-                    (cols.author, commit.author.as_str(), &font, VsCodeTheme::TEXT_MUTED),
-                    (cols.commit, commit.short_sha.as_str(), &mono, VsCodeTheme::ACCENT_BLUE_HOVER),
+                    (cols.date, format_date(&commit.iso_date), &font, pal().text_muted),
+                    (cols.author, commit.author.as_str(), &font, pal().text_muted),
+                    (cols.commit, commit.short_sha.as_str(), &mono, pal().accent_blue_hover),
                 ];
                 for (cell, text, f, color) in cells {
                     painter.with_clip_rect(cell).text(
@@ -190,7 +190,7 @@ fn render_table(ui: &mut egui::Ui, state: &mut AppState) {
                     egui::Label::new(
                         RichText::new(&commit.subject)
                             .size(12.5)
-                            .color(VsCodeTheme::TEXT_PRIMARY),
+                            .color(pal().text_primary),
                     )
                     .truncate()
                     .selectable(false),

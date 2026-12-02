@@ -174,7 +174,7 @@ impl SyntaxHighlighter {
             .ps
             .find_syntax_by_extension(ext)
             .unwrap_or_else(|| self.ps.find_syntax_plain_text());
-        let theme = &self.ts.themes["base16-ocean.dark"];
+        let theme = &self.ts.themes[crate::theme::pal().syntect_theme];
         let mut h = HighlightLines::new(syntax, theme);
         match h.highlight_line(line, &self.ps) {
             Ok(ranges) => ranges
@@ -188,7 +188,7 @@ impl SyntaxHighlighter {
                     (c, text.to_string())
                 })
                 .collect(),
-            Err(_) => vec![(crate::theme::VsCodeTheme::TEXT_PRIMARY, line.to_string())],
+            Err(_) => vec![(crate::theme::pal().text_primary, line.to_string())],
         }
     }
 }

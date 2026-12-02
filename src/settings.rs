@@ -1,4 +1,5 @@
 use crate::i18n::Language;
+use crate::theme::ThemeMode;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
@@ -33,6 +34,8 @@ pub struct UserSettings {
     /// Se `true`, mostra lo spinner e il messaggio "Refreshing Git status..." nella Status Bar;
     /// se `false` (silent), esegue il refresh in background senza mostrare il messaggio nella Status Bar.
     pub show_refresh_status_message: bool,
+    /// UI color scheme (dark by default), toggled from the activity bar.
+    pub theme_mode: ThemeMode,
 }
 
 impl Default for UserSettings {
@@ -48,6 +51,7 @@ impl Default for UserSettings {
             commit_signoff: false,
             refresh_interval_secs: 5,
             show_refresh_status_message: true,
+            theme_mode: ThemeMode::Dark,
         }
     }
 }

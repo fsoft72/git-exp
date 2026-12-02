@@ -1,5 +1,5 @@
 use crate::git::cli::{GitCommandLog, run_git};
-use crate::theme::VsCodeTheme;
+use crate::theme::pal;
 use egui::Color32;
 use std::path::Path;
 
@@ -49,11 +49,11 @@ impl FileStatusKind {
     /// Colore ufficiale del decoratore Git in VS Code Dark Modern.
     pub fn color(self) -> Color32 {
         match self {
-            Self::Modified | Self::TypeChanged => VsCodeTheme::GIT_MODIFIED,
-            Self::Added | Self::Renamed | Self::Copied => VsCodeTheme::GIT_ADDED,
-            Self::Untracked => VsCodeTheme::GIT_UNTRACKED,
-            Self::Deleted => VsCodeTheme::GIT_DELETED,
-            Self::Conflicted => VsCodeTheme::GIT_CONFLICT,
+            Self::Modified | Self::TypeChanged => pal().git_modified,
+            Self::Added | Self::Renamed | Self::Copied => pal().git_added,
+            Self::Untracked => pal().git_untracked,
+            Self::Deleted => pal().git_deleted,
+            Self::Conflicted => pal().git_conflict,
         }
     }
 

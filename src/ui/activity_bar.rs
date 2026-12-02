@@ -1,6 +1,6 @@
 use crate::i18n::tr;
 use crate::state::{ActiveSidebarPanel, AppState, QuickPickKind, QuickPickState};
-use crate::theme::VsCodeTheme;
+use crate::theme::{ThemeMode, pal};
 use egui::{Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, Sense, Stroke, Vec2};
 
 pub fn render_activity_bar(ctx: &egui::Context, state: &mut AppState) {
@@ -10,8 +10,8 @@ pub fn render_activity_bar(ctx: &egui::Context, state: &mut AppState) {
         .resizable(false)
         .frame(
             egui::Frame::NONE
-                .fill(VsCodeTheme::ACTIVITY_BAR_BG)
-                .stroke(Stroke::new(1.0_f32, VsCodeTheme::BORDER)),
+                .fill(pal().activity_bar_bg)
+                .stroke(Stroke::new(1.0_f32, pal().border)),
         )
         .show(ctx, |ui| {
             ui.vertical_centered(|ui| {
@@ -61,9 +61,30 @@ pub fn render_activity_bar(ctx: &egui::Context, state: &mut AppState) {
                     state.active_sidebar = ActiveSidebarPanel::Repositories;
                 }
 
-                // Spazio elastico fino al fondo (3 icone in basso: Output, Command Palette, Gear Settings)
-                let remaining = (ui.available_height() - 152.0).max(8.0);
+                // Spazio elastico fino al fondo (4 icone in basso: Theme, Output, Command Palette, Gear Settings)
+                let remaining = (ui.available_height() - 200.0).max(8.0);
                 ui.add_space(remaining);
+
+                // Dark / Light theme toggle: shows the icon of the mode it switches to
+                let is_dark = state.settings.theme_mode == ThemeMode::Dark;
+                if draw_activity_item(
+                    ui,
+                    false,
+                    if is_dark {
+                        ActivityIcon::ThemeLight
+                    } else {
+                        ActivityIcon::ThemeDark
+                    },
+                    None,
+                    if is_dark {
+                        tr(lang, "Switch to Light Theme", "Passa al Tema Chiaro")
+                    } else {
+                        tr(lang, "Switch to Dark Theme", "Passa al Tema Scuro")
+                    },
+                ) {
+                    state.settings.theme_mode = state.settings.theme_mode.toggled();
+                    state.settings.save();
+                }
 
                 // 4. Git Output Panel toggle
                 if draw_activity_item(
@@ -122,6 +143,10 @@ enum ActivityIcon {
     OutputTerminal,
     CommandPalette,
     SettingsGear,
+    /// Sun: switch to the light theme.
+    ThemeLight,
+    /// Moon: switch to the dark theme.
+    ThemeDark,
 }
 
 fn draw_activity_item(
@@ -143,13 +168,13 @@ fn draw_activity_item(
                 Pos2::new(rect.left(), rect.top() + 8.0),
                 Pos2::new(rect.left() + 2.5, rect.bottom() - 8.0),
             );
-            painter.rect_filled(bar_rect, CornerRadius::ZERO, VsCodeTheme::FOCUS_BORDER);
+            painter.rect_filled(bar_rect, CornerRadius::ZERO, pal().focus_border);
         }
 
         let fg = if active || hovered {
-            VsCodeTheme::TEXT_BRIGHT
+            pal().text_bright
         } else {
-            VsCodeTheme::TEXT_MUTED
+            pal().text_muted
         };
 
         let c = rect.center();
@@ -262,8 +287,28 @@ fn draw_activity_item(
                     painter.line_segment([p_in, p_out], tooth_stroke);
                 }
                 painter.circle_stroke(c, outer_ring, Stroke::new(2.0_f32, fg));
-                painter.circle_filled(c, inner_r, VsCodeTheme::ACTIVITY_BAR_BG);
+                painter.circle_filled(c, inner_r, pal().activity_bar_bg);
                 painter.circle_stroke(c, inner_r, Stroke::new(1.4_f32, fg));
+            }
+            ActivityIcon::ThemeLight => {
+                // Sun: filled disc with 8 rays
+                painter.circle_filled(c, 4.2, fg);
+                for i in 0..8 {
+                    let angle = (i as f32) * std::f32::consts::FRAC_PI_4;
+                    let (sin, cos) = angle.sin_cos();
+                    let p_in = Pos2::new(c.x + 6.8 * cos, c.y + 6.8 * sin);
+                    let p_out = Pos2::new(c.x + 9.5 * cos, c.y + 9.5 * sin);
+                    painter.line_segment([p_in, p_out], stroke);
+                }
+            }
+            ActivityIcon::ThemeDark => {
+                // Crescent moon: full disc minus an offset disc painted with the bar background
+                painter.circle_filled(c, 8.0, fg);
+                painter.circle_filled(
+                    Pos2::new(c.x + 4.5, c.y - 3.5),
+                    7.0,
+                    pal().activity_bar_bg,
+                );
             }
         }
 
@@ -289,12 +334,12 @@ fn draw_activity_item(
                 painter.rect_filled(
                     badge_rect,
                     CornerRadius::same(8),
-                    VsCodeTheme::ACTIVITY_BADGE_BG,
+                    pal().activity_badge_bg,
                 );
                 painter.rect_stroke(
                     badge_rect,
                     CornerRadius::same(8),
-                    Stroke::new(1.0_f32, VsCodeTheme::ACTIVITY_BAR_BG),
+                    Stroke::new(1.0_f32, pal().activity_bar_bg),
                     egui::StrokeKind::Outside,
                 );
                 let tpos = Pos2::new(

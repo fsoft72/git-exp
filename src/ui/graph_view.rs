@@ -2,7 +2,7 @@ use crate::git::graph::{CommitNode, CommitSyncRole, RefBadge, RefBadgeKind};
 use crate::git::ops;
 use crate::i18n::{Language, tr};
 use crate::state::{AppState, QuickPickKind, QuickPickState};
-use crate::theme::{Codicon, VsCodeTheme, draw_inline_codicon};
+use crate::theme::{Codicon, pal, draw_inline_codicon};
 use egui::{Color32, CornerRadius, Pos2, Rect, RichText, Sense, Stroke, Vec2};
 
 /// Height of a single graph row, shared with the virtualized scroll area of the full graph view.
@@ -22,20 +22,20 @@ fn format_commit_date(iso_date: &str) -> &str {
 /// Colors and icon of a ref pill, by kind.
 fn ref_badge_style(kind: &RefBadgeKind) -> (Color32, Color32, Codicon) {
     match kind {
-        RefBadgeKind::HeadBranch => (VsCodeTheme::ACCENT_BLUE, Color32::WHITE, Codicon::GitBranch),
+        RefBadgeKind::HeadBranch => (pal().accent_blue, Color32::WHITE, Codicon::GitBranch),
         RefBadgeKind::LocalBranch => (
-            Color32::from_rgb(0x2D, 0x4F, 0x67),
-            VsCodeTheme::TEXT_BRIGHT,
+            pal().ref_local_bg,
+            pal().ref_local_fg,
             Codicon::GitBranch,
         ),
         RefBadgeKind::RemoteBranch => (
-            Color32::from_rgb(0x3B, 0x2E, 0x58),
-            Color32::from_rgb(0xD9, 0xC2, 0xFF),
+            pal().ref_remote_bg,
+            pal().ref_remote_fg,
             Codicon::CloudUpload,
         ),
         RefBadgeKind::Tag => (
-            Color32::from_rgb(0x4D, 0x41, 0x23),
-            VsCodeTheme::GIT_MODIFIED,
+            pal().ref_tag_bg,
+            pal().ref_tag_fg,
             Codicon::Tag,
         ),
     }
@@ -110,8 +110,8 @@ pub fn draw_graph_cell(
         {
             if let Some(prev) = prev {
                 for edge in &prev.edges_to_next_row {
-                    let col = VsCodeTheme::GRAPH_LANES
-                        [edge.color_idx % VsCodeTheme::GRAPH_LANES.len()];
+                    let col = pal().graph_lanes
+                        [edge.color_idx % pal().graph_lanes.len()];
                     let stroke = Stroke::new(1.8_f32, col);
                     let x_from = lane_x(edge.from_lane);
                     let x_to = lane_x(edge.to_lane);
@@ -133,7 +133,7 @@ pub fn draw_graph_cell(
 
         for edge in &commit.edges_to_next_row {
             let col =
-                VsCodeTheme::GRAPH_LANES[edge.color_idx % VsCodeTheme::GRAPH_LANES.len()];
+                pal().graph_lanes[edge.color_idx % pal().graph_lanes.len()];
             let stroke = Stroke::new(1.8_f32, col);
             let x_from = lane_x(edge.from_lane);
             let x_to = lane_x(edge.to_lane);
@@ -153,15 +153,15 @@ pub fn draw_graph_cell(
 
         let cx = lane_x(commit.node_lane);
         let center = Pos2::new(cx, row_mid);
-        let node_col = VsCodeTheme::GRAPH_LANES
-            [commit.node_color_idx % VsCodeTheme::GRAPH_LANES.len()];
+        let node_col = pal().graph_lanes
+            [commit.node_color_idx % pal().graph_lanes.len()];
 
         if commit.is_head {
-            painter.circle_filled(center, 5.0, VsCodeTheme::SIDEBAR_BG);
+            painter.circle_filled(center, 5.0, pal().sidebar_bg);
             painter.circle_stroke(center, 4.5, Stroke::new(2.2_f32, node_col));
             painter.circle_filled(center, 2.0, Color32::WHITE);
         } else if commit.parents.len() > 1 {
-            painter.circle_filled(center, 4.2, VsCodeTheme::SIDEBAR_BG);
+            painter.circle_filled(center, 4.2, pal().sidebar_bg);
             painter.circle_stroke(center, 3.6, Stroke::new(1.8_f32, node_col));
         } else {
             painter.circle_filled(center, 3.6, node_col);
@@ -183,7 +183,7 @@ pub fn render_graph_list(ui: &mut egui::Ui, state: &mut AppState, range: std::op
                 ))
                 .size(12.0)
                 .italics()
-                .color(VsCodeTheme::TEXT_MUTED),
+                .color(pal().text_muted),
             );
         });
         return;
@@ -217,11 +217,11 @@ pub fn render_graph_list(ui: &mut egui::Ui, state: &mut AppState, range: std::op
             ui.painter().rect_filled(
                 rect,
                 CornerRadius::ZERO,
-                VsCodeTheme::LIST_ACTIVE_SELECTION_BG,
+                pal().list_active_selection_bg,
             );
         } else if is_hovered {
             ui.painter()
-                .rect_filled(rect, CornerRadius::ZERO, VsCodeTheme::LIST_HOVER_BG);
+                .rect_filled(rect, CornerRadius::ZERO, pal().list_hover_bg);
         }
 
         // 1. Disegna il grafo (corsie, archi e nodo del commit) con `egui::Painter`
@@ -244,7 +244,7 @@ pub fn render_graph_list(ui: &mut egui::Ui, state: &mut AppState, range: std::op
         let date_text = format_commit_date(&commit.iso_date);
         let text_width = |text: &str| -> f32 {
             ui.fonts(|f| {
-                f.layout_no_wrap(text.to_string(), meta_font.clone(), VsCodeTheme::TEXT_MUTED)
+                f.layout_no_wrap(text.to_string(), meta_font.clone(), pal().text_muted)
                     .size()
                     .x
             })
@@ -269,7 +269,7 @@ pub fn render_graph_list(ui: &mut egui::Ui, state: &mut AppState, range: std::op
             egui::Align2::RIGHT_CENTER,
             date_text,
             meta_font.clone(),
-            VsCodeTheme::TEXT_MUTED,
+            pal().text_muted,
         );
         if show_author {
             ui.painter().text(
@@ -277,7 +277,7 @@ pub fn render_graph_list(ui: &mut egui::Ui, state: &mut AppState, range: std::op
                 egui::Align2::RIGHT_CENTER,
                 &commit.author,
                 meta_font.clone(),
-                VsCodeTheme::TEXT_MUTED,
+                pal().text_muted,
             );
         }
 
@@ -293,14 +293,14 @@ pub fn render_graph_list(ui: &mut egui::Ui, state: &mut AppState, range: std::op
         // Indicatore Outgoing / Incoming con icone vettoriali
         match commit.role {
             CommitSyncRole::Outgoing => {
-                draw_inline_codicon(&mut row_ui, Codicon::ArrowUp, 12.0, VsCodeTheme::GIT_ADDED);
+                draw_inline_codicon(&mut row_ui, Codicon::ArrowUp, 12.0, pal().git_added);
             }
             CommitSyncRole::Incoming => {
                 draw_inline_codicon(
                     &mut row_ui,
                     Codicon::ArrowDown,
                     12.0,
-                    VsCodeTheme::WARNING_YELLOW,
+                    pal().warning_yellow,
                 );
             }
             CommitSyncRole::History => {}
@@ -310,9 +310,9 @@ pub fn render_graph_list(ui: &mut egui::Ui, state: &mut AppState, range: std::op
         draw_ref_badges(&mut row_ui, &commit.refs);
 
         let subj_color = if is_selected || commit.is_head {
-            VsCodeTheme::TEXT_BRIGHT
+            pal().text_bright
         } else {
-            VsCodeTheme::TEXT_PRIMARY
+            pal().text_primary
         };
         row_ui.add(
             egui::Label::new(RichText::new(&commit.subject).size(12.5).color(subj_color))

@@ -1,7 +1,7 @@
 use crate::git::ops::{self, CommitVariant};
 use crate::i18n::{Language, tr};
 use crate::state::{AppState, QuickPickKind, QuickPickState};
-use crate::theme::{Codicon, VsCodeTheme, codicon_button, draw_inline_codicon};
+use crate::theme::{Codicon, pal, codicon_button, draw_inline_codicon};
 use egui::{Color32, CornerRadius, Key, Order, Pos2, RichText, Sense, Stroke, Vec2};
 
 struct QuickPickItem {
@@ -39,8 +39,8 @@ pub fn render_quick_pick_modal(ctx: &egui::Context, state: &mut AppState) {
         .fixed_pos(Pos2::new(modal_x, modal_y))
         .show(ctx, |ui| {
             egui::Frame::NONE
-                .fill(VsCodeTheme::QUICK_PICK_BG)
-                .stroke(Stroke::new(1.0_f32, VsCodeTheme::FOCUS_BORDER))
+                .fill(pal().quick_pick_bg)
+                .stroke(Stroke::new(1.0_f32, pal().focus_border))
                 .corner_radius(CornerRadius::same(5))
                 .shadow(egui::Shadow {
                     offset: [0, 6],
@@ -199,7 +199,7 @@ fn render_quick_pick_body(ui: &mut egui::Ui, state: &mut AppState, qp: &QuickPic
             RichText::new(&title)
                 .size(11.5)
                 .strong()
-                .color(VsCodeTheme::TEXT_MUTED),
+                .color(pal().text_muted),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if codicon_button(ui, Codicon::Close, tr(lang, "Close (Esc)", "Chiudi (Esc)")) {
@@ -213,8 +213,8 @@ fn render_quick_pick_body(ui: &mut egui::Ui, state: &mut AppState, qp: &QuickPic
     let mut submitted_enter = false;
 
     egui::Frame::NONE
-        .fill(VsCodeTheme::INPUT_BG)
-        .stroke(Stroke::new(1.0_f32, VsCodeTheme::FOCUS_BORDER))
+        .fill(pal().input_bg)
+        .stroke(Stroke::new(1.0_f32, pal().focus_border))
         .corner_radius(CornerRadius::same(3))
         .inner_margin(egui::Margin::symmetric(8, 5))
         .show(ui, |ui| {
@@ -256,7 +256,7 @@ fn render_quick_pick_body(ui: &mut egui::Ui, state: &mut AppState, qp: &QuickPic
             }
             let te = egui::TextEdit::singleline(&mut query)
                 .id(input_id)
-                .hint_text(RichText::new(hint).color(VsCodeTheme::TEXT_MUTED))
+                .hint_text(RichText::new(hint).color(pal().text_muted))
                 .desired_width(f32::INFINITY)
                 .frame(false);
             let resp = ui.add(te);
@@ -318,7 +318,7 @@ fn render_quick_pick_body(ui: &mut egui::Ui, state: &mut AppState, qp: &QuickPic
             ui.label(
                 RichText::new(help_msg)
                     .size(11.5)
-                    .color(VsCodeTheme::TEXT_MUTED),
+                    .color(pal().text_muted),
             );
             return;
         }
@@ -424,13 +424,13 @@ fn render_quick_pick_body(ui: &mut egui::Ui, state: &mut AppState, qp: &QuickPic
                     ui.painter().rect_filled(
                         rect,
                         CornerRadius::same(3),
-                        VsCodeTheme::LIST_ACTIVE_SELECTION_BG,
+                        pal().list_active_selection_bg,
                     );
                 } else if hovered {
                     ui.painter().rect_filled(
                         rect,
                         CornerRadius::same(3),
-                        VsCodeTheme::LIST_HOVER_BG,
+                        pal().list_hover_bg,
                     );
                 }
 
@@ -446,17 +446,17 @@ fn render_quick_pick_body(ui: &mut egui::Ui, state: &mut AppState, qp: &QuickPic
                         ic,
                         15.0,
                         if is_sel {
-                            VsCodeTheme::TEXT_BRIGHT
+                            pal().text_bright
                         } else {
-                            VsCodeTheme::TEXT_PRIMARY
+                            pal().text_primary
                         },
                     );
                 }
                 row_ui.add(
                     egui::Label::new(RichText::new(&item.label).size(12.5).color(if is_sel {
-                        VsCodeTheme::TEXT_BRIGHT
+                        pal().text_bright
                     } else {
-                        VsCodeTheme::TEXT_PRIMARY
+                        pal().text_primary
                     }))
                     .selectable(false),
                 );
@@ -468,7 +468,7 @@ fn render_quick_pick_body(ui: &mut egui::Ui, state: &mut AppState, qp: &QuickPic
                             egui::Label::new(
                                 RichText::new(&item.detail)
                                     .size(11.0)
-                                    .color(VsCodeTheme::TEXT_MUTED),
+                                    .color(pal().text_muted),
                             )
                             .selectable(false),
                         );

@@ -4,7 +4,7 @@ use crate::i18n::{Language, tr};
 use crate::settings::ScmFileViewMode;
 use crate::state::{ActiveSidebarPanel, AppState, QuickPickKind, QuickPickState};
 use crate::theme::{
-    Codicon, VsCodeTheme, codicon_button, codicon_text_button, draw_count_badge,
+    Codicon, pal, codicon_button, codicon_text_button, draw_count_badge,
     draw_inline_codicon, paint_codicon,
 };
 use crate::ui::graph_view::{GRAPH_ROW_HEIGHT, render_graph_list};
@@ -18,8 +18,8 @@ pub fn render_sidebar(ctx: &egui::Context, state: &mut AppState) {
         .resizable(true)
         .frame(
             egui::Frame::NONE
-                .fill(VsCodeTheme::SIDEBAR_BG)
-                .stroke(Stroke::new(1.0_f32, VsCodeTheme::BORDER)),
+                .fill(pal().sidebar_bg)
+                .stroke(Stroke::new(1.0_f32, pal().border)),
         )
         .show(ctx, |ui| match state.active_sidebar {
             ActiveSidebarPanel::SourceControl => render_source_control_panel(ui, state),
@@ -39,7 +39,7 @@ fn render_source_control_panel(ui: &mut egui::Ui, state: &mut AppState) {
             RichText::new(tr(lang, "SOURCE CONTROL", "CONTROLLO SORGENTE"))
                 .size(11.0)
                 .strong()
-                .color(VsCodeTheme::TEXT_PRIMARY),
+                .color(pal().text_primary),
         );
 
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -54,7 +54,7 @@ fn render_source_control_panel(ui: &mut egui::Ui, state: &mut AppState) {
                     ui.painter().rect_filled(
                         more_rect,
                         CornerRadius::same(3),
-                        VsCodeTheme::LIST_HOVER_BG,
+                        pal().list_hover_bg,
                     );
                 }
                 paint_codicon(
@@ -62,9 +62,9 @@ fn render_source_control_panel(ui: &mut egui::Ui, state: &mut AppState) {
                     more_rect,
                     Codicon::MoreHorizontal,
                     if more_resp.hovered() {
-                        VsCodeTheme::TEXT_BRIGHT
+                        pal().text_bright
                     } else {
-                        VsCodeTheme::TEXT_PRIMARY
+                        pal().text_primary
                     },
                 );
             }
@@ -210,15 +210,15 @@ fn render_commit_box_area(ui: &mut egui::Ui, state: &mut AppState) {
             let remaining_chars = 50isize - (first_line_len as isize);
 
             let border_color = if first_line_len > 72 {
-                VsCodeTheme::ERROR_RED
+                pal().error_red
             } else if first_line_len > 50 {
-                VsCodeTheme::WARNING_YELLOW
+                pal().warning_yellow
             } else {
-                VsCodeTheme::INPUT_BORDER
+                pal().input_border
             };
 
             egui::Frame::NONE
-                .fill(VsCodeTheme::INPUT_BG)
+                .fill(pal().input_bg)
                 .stroke(Stroke::new(1.0_f32, border_color))
                 .corner_radius(CornerRadius::same(3))
                 .inner_margin(egui::Margin::symmetric(6, 5))
@@ -237,7 +237,7 @@ fn render_commit_box_area(ui: &mut egui::Ui, state: &mut AppState) {
                         .hint_text(
                             RichText::new(hint)
                                 .size(12.0)
-                                .color(VsCodeTheme::TEXT_MUTED),
+                                .color(pal().text_muted),
                         )
                         .desired_rows(3)
                         .desired_width(f32::INFINITY)
@@ -262,7 +262,7 @@ fn render_commit_box_area(ui: &mut egui::Ui, state: &mut AppState) {
                                 &mut amend,
                                 RichText::new("Amend")
                                     .size(11.5)
-                                    .color(VsCodeTheme::TEXT_PRIMARY),
+                                    .color(pal().text_primary),
                             )
                             .on_hover_text(tr(
                                 lang,
@@ -282,11 +282,11 @@ fn render_commit_box_area(ui: &mut egui::Ui, state: &mut AppState) {
 
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let counter_color = if remaining_chars < -22 {
-                                VsCodeTheme::ERROR_RED
+                                pal().error_red
                             } else if remaining_chars < 0 {
-                                VsCodeTheme::WARNING_YELLOW
+                                pal().warning_yellow
                             } else {
-                                VsCodeTheme::TEXT_MUTED
+                                pal().text_muted
                             };
                             ui.label(
                                 RichText::new(format!("{}", remaining_chars))
@@ -324,7 +324,7 @@ fn render_commit_box_area(ui: &mut egui::Ui, state: &mut AppState) {
                     ui,
                     Codicon::Check,
                     btn_label,
-                    VsCodeTheme::ACCENT_BLUE,
+                    pal().accent_blue,
                     Color32::WHITE,
                     Vec2::new(main_btn_w, 26.0),
                     CornerRadius {
@@ -346,9 +346,9 @@ fn render_commit_box_area(ui: &mut egui::Ui, state: &mut AppState) {
                     ui.allocate_exact_size(Vec2::new(dropdown_w, 26.0), Sense::click());
                 if ui.is_rect_visible(dd_rect) {
                     let bg = if dd_resp.hovered() {
-                        VsCodeTheme::ACCENT_BLUE_HOVER
+                        pal().accent_blue_hover
                     } else {
-                        VsCodeTheme::ACCENT_BLUE
+                        pal().accent_blue
                     };
                     ui.painter().rect_filled(
                         dd_rect,
@@ -421,7 +421,7 @@ fn render_commit_box_area(ui: &mut egui::Ui, state: &mut AppState) {
                     ui,
                     Codicon::CloudUpload,
                     tr(lang, "Publish Branch", "Pubblica Branch"),
-                    VsCodeTheme::ACCENT_BLUE,
+                    pal().accent_blue,
                     Color32::WHITE,
                     Vec2::new(avail_w, 25.0),
                     CornerRadius::same(3),
@@ -463,7 +463,7 @@ fn render_commit_box_area(ui: &mut egui::Ui, state: &mut AppState) {
                     ui,
                     Codicon::Sync,
                     &sync_text,
-                    VsCodeTheme::ACCENT_BLUE,
+                    pal().accent_blue,
                     Color32::WHITE,
                     Vec2::new(avail_w, 25.0),
                     CornerRadius::same(3),
@@ -509,7 +509,7 @@ fn render_change_group_section(
 
     if is_hovered {
         ui.painter()
-            .rect_filled(rect, CornerRadius::ZERO, VsCodeTheme::LIST_HOVER_BG);
+            .rect_filled(rect, CornerRadius::ZERO, pal().list_hover_bg);
     }
 
     let mut child_ui = ui.new_child(
@@ -523,12 +523,12 @@ fn render_change_group_section(
     } else {
         Codicon::ChevronRight
     };
-    draw_inline_codicon(&mut child_ui, chevron, 16.0, VsCodeTheme::TEXT_PRIMARY);
+    draw_inline_codicon(&mut child_ui, chevron, 16.0, pal().text_primary);
     child_ui.label(
         RichText::new(title)
             .size(11.0)
             .strong()
-            .color(VsCodeTheme::TEXT_PRIMARY),
+            .color(pal().text_primary),
     );
 
     let mut action_triggered = false;
@@ -584,7 +584,7 @@ fn render_change_group_section(
                     RichText::new(tr(lang, "No changes", "Nessuna modifica"))
                         .size(12.0)
                         .italics()
-                        .color(VsCodeTheme::TEXT_MUTED),
+                        .color(pal().text_muted),
                 );
             });
         } else {
@@ -625,11 +625,11 @@ fn render_file_change_row(
         ui.painter().rect_filled(
             rect,
             CornerRadius::ZERO,
-            VsCodeTheme::LIST_ACTIVE_SELECTION_BG,
+            pal().list_active_selection_bg,
         );
     } else if is_hovered {
         ui.painter()
-            .rect_filled(rect, CornerRadius::ZERO, VsCodeTheme::LIST_HOVER_BG);
+            .rect_filled(rect, CornerRadius::ZERO, pal().list_hover_bg);
     }
 
     let mut row_ui = ui.new_child(
@@ -661,7 +661,7 @@ fn render_file_change_row(
     let mut name_rt = RichText::new(change.file_name())
         .size(12.5)
         .color(if is_selected {
-            VsCodeTheme::TEXT_BRIGHT
+            pal().text_bright
         } else {
             change.kind.color()
         });
@@ -678,7 +678,7 @@ fn render_file_change_row(
                 egui::Label::new(
                     RichText::new(dir)
                         .size(11.0)
-                        .color(VsCodeTheme::TEXT_MUTED),
+                        .color(pal().text_muted),
                 )
                 .selectable(false),
             );
@@ -897,7 +897,7 @@ fn render_tree_node_recursive(
         let is_hovered = resp.hovered() || ui.rect_contains_pointer(rect);
         if is_hovered {
             ui.painter()
-                .rect_filled(rect, CornerRadius::ZERO, VsCodeTheme::LIST_HOVER_BG);
+                .rect_filled(rect, CornerRadius::ZERO, pal().list_hover_bg);
         }
 
         let mut row_ui = ui.new_child(
@@ -911,7 +911,7 @@ fn render_tree_node_recursive(
         } else {
             Codicon::ChevronDown
         };
-        draw_inline_codicon(&mut row_ui, chevron, 15.0, VsCodeTheme::TEXT_PRIMARY);
+        draw_inline_codicon(&mut row_ui, chevron, 15.0, pal().text_primary);
         draw_inline_codicon(
             &mut row_ui,
             if is_collapsed {
@@ -926,7 +926,7 @@ fn render_tree_node_recursive(
             egui::Label::new(
                 RichText::new(folder_name)
                     .size(12.5)
-                    .color(VsCodeTheme::TEXT_PRIMARY),
+                    .color(pal().text_primary),
             )
             .selectable(false),
         );
@@ -1011,7 +1011,7 @@ fn render_ignored_section(ui: &mut egui::Ui, state: &AppState) {
         RichText::new(title)
             .size(11.0)
             .strong()
-            .color(VsCodeTheme::GIT_IGNORED),
+            .color(pal().git_ignored),
     )
     .id_salt("scm_ignored_section")
     .default_open(false)
@@ -1021,12 +1021,12 @@ fn render_ignored_section(ui: &mut egui::Ui, state: &AppState) {
             ui.horizontal(|ui| {
                 ui.add_space(8.0);
                 let icon = if is_dir { Codicon::Folder } else { Codicon::FileCode };
-                draw_inline_codicon(ui, icon, 14.0, VsCodeTheme::GIT_IGNORED);
+                draw_inline_codicon(ui, icon, 14.0, pal().git_ignored);
                 ui.add(
                     egui::Label::new(
                         RichText::new(path.trim_end_matches('/'))
                             .size(12.0)
-                            .color(VsCodeTheme::GIT_IGNORED),
+                            .color(pal().git_ignored),
                     )
                     .truncate(),
                 )
@@ -1037,7 +1037,7 @@ fn render_ignored_section(ui: &mut egui::Ui, state: &AppState) {
             ui.label(
                 RichText::new(format!("... +{}", ignored.len() - MAX_IGNORED_ROWS))
                     .size(11.0)
-                    .color(VsCodeTheme::GIT_IGNORED),
+                    .color(pal().git_ignored),
             );
         }
     });
@@ -1058,7 +1058,7 @@ fn render_collapsible_graph_section(ui: &mut egui::Ui, state: &mut AppState) {
     let hovered = resp.hovered() || ui.rect_contains_pointer(rect);
     if hovered {
         ui.painter()
-            .rect_filled(rect, CornerRadius::ZERO, VsCodeTheme::LIST_HOVER_BG);
+            .rect_filled(rect, CornerRadius::ZERO, pal().list_hover_bg);
     }
 
     let mut hdr_ui = ui.new_child(
@@ -1072,7 +1072,7 @@ fn render_collapsible_graph_section(ui: &mut egui::Ui, state: &mut AppState) {
     } else {
         Codicon::ChevronRight
     };
-    draw_inline_codicon(&mut hdr_ui, chevron, 16.0, VsCodeTheme::TEXT_PRIMARY);
+    draw_inline_codicon(&mut hdr_ui, chevron, 16.0, pal().text_primary);
     hdr_ui.label(
         RichText::new(tr(
             lang,
@@ -1081,7 +1081,7 @@ fn render_collapsible_graph_section(ui: &mut egui::Ui, state: &mut AppState) {
         ))
         .size(11.0)
         .strong()
-        .color(VsCodeTheme::TEXT_PRIMARY),
+        .color(pal().text_primary),
     );
 
     let mut btn_clicked = false;
@@ -1094,7 +1094,7 @@ fn render_collapsible_graph_section(ui: &mut egui::Ui, state: &mut AppState) {
                     state.status.behind, state.status.ahead
                 ))
                 .size(11.0)
-                .color(VsCodeTheme::ACCENT_BLUE),
+                .color(pal().accent_blue),
             );
         }
         if hovered
@@ -1131,9 +1131,9 @@ fn render_collapsible_graph_section(ui: &mut egui::Ui, state: &mut AppState) {
 fn details_button(ui: &mut egui::Ui, lang: Language, active: bool) -> bool {
     let label = tr(lang, "Details", "Dettagli");
     let text_color = if active {
-        VsCodeTheme::TEXT_BRIGHT
+        Color32::WHITE
     } else {
-        VsCodeTheme::TEXT_PRIMARY
+        pal().text_primary
     };
     let galley = ui.painter().layout_no_wrap(
         label.to_string(),
@@ -1143,11 +1143,11 @@ fn details_button(ui: &mut egui::Ui, lang: Language, active: bool) -> bool {
     let size = Vec2::new(galley.size().x + 14.0, 18.0);
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     let fill = if active {
-        VsCodeTheme::ACCENT_BLUE
+        pal().accent_blue
     } else if resp.hovered() {
-        VsCodeTheme::WIDGET_BG
+        pal().widget_bg
     } else {
-        VsCodeTheme::BADGE_BG
+        pal().badge_bg
     };
     ui.painter().rect_filled(rect, CornerRadius::same(3), fill);
     ui.painter().galley(
@@ -1176,7 +1176,7 @@ fn render_full_graph_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
             ))
             .size(11.0)
             .strong()
-            .color(VsCodeTheme::TEXT_PRIMARY),
+            .color(pal().text_primary),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_space(8.0);
@@ -1243,7 +1243,7 @@ fn render_repositories_sidebar(ui: &mut egui::Ui, ctx: &egui::Context, state: &m
             ))
             .size(11.0)
             .strong()
-            .color(VsCodeTheme::TEXT_PRIMARY),
+            .color(pal().text_primary),
         );
     });
     ui.add_space(6.0);
@@ -1262,7 +1262,7 @@ fn render_repositories_sidebar(ui: &mut egui::Ui, ctx: &egui::Context, state: &m
                     "Open Repository Folder...",
                     "Apri Cartella Repository...",
                 ),
-                VsCodeTheme::ACCENT_BLUE,
+                pal().accent_blue,
                 Color32::WHITE,
                 Vec2::new(avail_w, 26.0),
                 CornerRadius::same(3),
@@ -1283,7 +1283,7 @@ fn render_repositories_sidebar(ui: &mut egui::Ui, ctx: &egui::Context, state: &m
                 RichText::new(tr(lang, "RECENT REPOSITORIES", "REPOSITORY RECENTI"))
                     .size(11.0)
                     .strong()
-                    .color(VsCodeTheme::TEXT_MUTED),
+                    .color(pal().text_muted),
             );
         });
         ui.add_space(4.0);
@@ -1306,9 +1306,9 @@ fn render_repositories_sidebar(ui: &mut egui::Ui, ctx: &egui::Context, state: &m
                 let resp = ui.selectable_label(
                     is_current,
                     RichText::new(&repo_str).size(12.0).color(if is_current {
-                        VsCodeTheme::TEXT_BRIGHT
+                        pal().text_bright
                     } else {
-                        VsCodeTheme::TEXT_PRIMARY
+                        pal().text_primary
                     }),
                 );
                 if resp.clicked() {
@@ -1333,7 +1333,7 @@ fn render_repositories_sidebar(ui: &mut egui::Ui, ctx: &egui::Context, state: &m
                 ))
                 .size(11.0)
                 .strong()
-                .color(VsCodeTheme::TEXT_MUTED),
+                .color(pal().text_muted),
             );
         });
         for br in state.status.branches.clone() {
@@ -1346,7 +1346,7 @@ fn render_repositories_sidebar(ui: &mut egui::Ui, ctx: &egui::Context, state: &m
                 } else {
                     Codicon::GitBranch
                 };
-                draw_inline_codicon(ui, icon, 14.0, VsCodeTheme::TEXT_PRIMARY);
+                draw_inline_codicon(ui, icon, 14.0, pal().text_primary);
                 let label_text = if let Some(ref up) = br.upstream {
                     format!("{} ({}) -> {}", br.name, br.commit_short, up)
                 } else {
@@ -1467,17 +1467,17 @@ fn render_repositories_sidebar(ui: &mut egui::Ui, ctx: &egui::Context, state: &m
                     RichText::new(format!("REMOTES ({})", state.status.remotes.len()))
                         .size(11.0)
                         .strong()
-                        .color(VsCodeTheme::TEXT_MUTED),
+                        .color(pal().text_muted),
                 );
             });
             for rem in &state.status.remotes {
                 ui.horizontal(|ui| {
                     ui.add_space(14.0);
-                    draw_inline_codicon(ui, Codicon::CloudUpload, 14.0, VsCodeTheme::TEXT_MUTED);
+                    draw_inline_codicon(ui, Codicon::CloudUpload, 14.0, pal().text_muted);
                     ui.label(
                         RichText::new(format!("{}  -  {}", rem.name, rem.url))
                             .size(11.5)
-                            .color(VsCodeTheme::TEXT_PRIMARY),
+                            .color(pal().text_primary),
                     );
                 });
             }
@@ -1498,7 +1498,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
             ))
             .size(11.0)
             .strong()
-            .color(VsCodeTheme::TEXT_PRIMARY),
+            .color(pal().text_primary),
         );
     });
     ui.add_space(6.0);
@@ -1524,7 +1524,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                         ))
                         .size(12.5)
                         .strong()
-                        .color(VsCodeTheme::TEXT_BRIGHT),
+                        .color(pal().text_bright),
                     );
                     ui.add_space(4.0);
                     ui.label(
@@ -1534,7 +1534,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                             "Seleziona la lingua dell'interfaccia utente (predefinita: Inglese).",
                         ))
                         .size(11.5)
-                        .color(VsCodeTheme::TEXT_MUTED),
+                        .color(pal().text_muted),
                     );
                     ui.add_space(6.0);
 
@@ -1542,7 +1542,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                         ui.label(
                             RichText::new(tr(lang, "Language:", "Lingua:"))
                                 .size(12.0)
-                                .color(VsCodeTheme::TEXT_PRIMARY),
+                                .color(pal().text_primary),
                         );
                         let mut current_lang = state.settings.language;
                         egui::ComboBox::from_id_salt("settings_language_selector")
@@ -1581,7 +1581,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                         ))
                         .size(12.5)
                         .strong()
-                        .color(VsCodeTheme::TEXT_BRIGHT),
+                        .color(pal().text_bright),
                     );
                     ui.add_space(4.0);
                     ui.label(
@@ -1591,7 +1591,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                             "Tempo di 'Refresh git status' automatico (in secondi).\nImposta 0 per disabilitare il polling a tempo.",
                         ))
                         .size(11.5)
-                        .color(VsCodeTheme::TEXT_MUTED),
+                        .color(pal().text_muted),
                     );
                     ui.add_space(6.0);
 
@@ -1603,7 +1603,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                                 "Intervallo (secondi):",
                             ))
                             .size(12.0)
-                            .color(VsCodeTheme::TEXT_PRIMARY),
+                            .color(pal().text_primary),
                         );
                         let mut secs = state.settings.refresh_interval_secs;
                         let drag = egui::DragValue::new(&mut secs)
@@ -1625,7 +1625,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                                 .text(
                                     RichText::new("sec")
                                         .size(11.5)
-                                        .color(VsCodeTheme::TEXT_PRIMARY),
+                                        .color(pal().text_primary),
                                 )
                                 .trailing_fill(true)
                                 .show_value(false),
@@ -1649,7 +1649,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                         ))
                         .size(12.5)
                         .strong()
-                        .color(VsCodeTheme::TEXT_BRIGHT),
+                        .color(pal().text_bright),
                     );
                     ui.add_space(6.0);
 
@@ -1663,7 +1663,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                                 "Mostra 'Aggiornamento stato Git...' nella Barra di Stato",
                             ))
                             .size(12.0)
-                            .color(VsCodeTheme::TEXT_PRIMARY),
+                            .color(pal().text_primary),
                         )
                         .changed()
                     {
@@ -1697,9 +1697,9 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                             .size(11.0)
                             .italics()
                             .color(if state.settings.show_refresh_status_message {
-                                VsCodeTheme::ACCENT_BLUE
+                                pal().accent_blue
                             } else {
-                                VsCodeTheme::TEXT_MUTED
+                                pal().text_muted
                             }),
                     );
 
@@ -1716,7 +1716,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                         ))
                         .size(12.5)
                         .strong()
-                        .color(VsCodeTheme::TEXT_BRIGHT),
+                        .color(pal().text_bright),
                     );
                     ui.add_space(6.0);
 
@@ -1724,7 +1724,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                         ui.label(
                             RichText::new(tr(lang, "Default View:", "Vista Predefinita:"))
                                 .size(12.0)
-                                .color(VsCodeTheme::TEXT_PRIMARY),
+                                .color(pal().text_primary),
                         );
                         if ui
                             .radio_value(
@@ -1732,7 +1732,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                                 ScmFileViewMode::Tree,
                                 RichText::new(tr(lang, "Tree View", "Vista ad Albero"))
                                     .size(12.0)
-                                    .color(VsCodeTheme::TEXT_PRIMARY),
+                                    .color(pal().text_primary),
                             )
                             .changed()
                         {
@@ -1745,7 +1745,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                                 ScmFileViewMode::List,
                                 RichText::new(tr(lang, "List View", "Vista Elenco"))
                                     .size(12.0)
-                                    .color(VsCodeTheme::TEXT_PRIMARY),
+                                    .color(pal().text_primary),
                             )
                             .changed()
                         {
@@ -1764,7 +1764,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                                 "Mostra Grafo Controllo Sorgente nella Barra Laterale",
                             ))
                             .size(12.0)
-                            .color(VsCodeTheme::TEXT_PRIMARY),
+                            .color(pal().text_primary),
                         )
                         .changed()
                     {
@@ -1780,7 +1780,7 @@ fn render_settings_sidebar(ui: &mut egui::Ui, state: &mut AppState) {
                                 "Firma Sempre i Commit (--signoff)",
                             ))
                             .size(12.0)
-                            .color(VsCodeTheme::TEXT_PRIMARY),
+                            .color(pal().text_primary),
                         )
                         .changed()
                     {
@@ -1803,14 +1803,14 @@ fn render_no_repo_welcome(ui: &mut egui::Ui, state: &mut AppState) {
                 "La cartella attualmente aperta non contiene un repository Git.",
             ))
             .size(12.5)
-            .color(VsCodeTheme::TEXT_PRIMARY),
+            .color(pal().text_primary),
         );
         ui.add_space(12.0);
         if codicon_text_button(
             ui,
             Codicon::Folder,
             tr(lang, "Open Repository Folder", "Apri Cartella Repository"),
-            VsCodeTheme::ACCENT_BLUE,
+            pal().accent_blue,
             Color32::WHITE,
             Vec2::new(200.0, 28.0),
             CornerRadius::same(3),
@@ -1827,7 +1827,7 @@ fn render_no_repo_welcome(ui: &mut egui::Ui, state: &mut AppState) {
             ui,
             Codicon::GitBranch,
             tr(lang, "Initialize Repository", "Inizializza Repository"),
-            VsCodeTheme::ACCENT_BLUE,
+            pal().accent_blue,
             Color32::WHITE,
             Vec2::new(200.0, 28.0),
             CornerRadius::same(3),
@@ -2194,6 +2194,6 @@ fn file_extension_badge(filename: &str) -> (&'static str, Color32) {
         "js" | "jsx" => ("JS", Color32::from_rgb(0xF1, 0xE0, 0x5A)),
         "py" => ("PY", Color32::from_rgb(0x35, 0x72, 0xA5)),
         "html" | "css" => ("<>", Color32::from_rgb(0xE3, 0x4C, 0x26)),
-        _ => ("", VsCodeTheme::TEXT_MUTED),
+        _ => ("", pal().text_muted),
     }
 }

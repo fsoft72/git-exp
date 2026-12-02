@@ -7,7 +7,7 @@ mod ui;
 mod watcher;
 
 use crate::state::AppState;
-use crate::theme::VsCodeTheme;
+use crate::theme::{ThemeMode, VsCodeTheme};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -34,7 +34,8 @@ fn load_app_icon() -> Option<egui::IconData> {
 
 struct VsCodeGitApp {
     state: AppState,
-    theme_applied: bool,
+    /// Theme mode currently applied to the egui context (`None` before the first frame).
+    applied_theme: Option<ThemeMode>,
 }
 
 impl VsCodeGitApp {
@@ -42,16 +43,17 @@ impl VsCodeGitApp {
         egui_extras::install_image_loaders(&cc.egui_ctx);
         Self {
             state: AppState::new(initial_repo),
-            theme_applied: false,
+            applied_theme: None,
         }
     }
 }
 
 impl eframe::App for VsCodeGitApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if !self.theme_applied {
-            VsCodeTheme::apply(ctx);
-            self.theme_applied = true;
+        let wanted_theme = self.state.settings.theme_mode;
+        if self.applied_theme != Some(wanted_theme) {
+            VsCodeTheme::apply(ctx, wanted_theme);
+            self.applied_theme = Some(wanted_theme);
         }
 
         // Poll background worker & filesystem watcher

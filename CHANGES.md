@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added a Dark / Light theme toggle button in the activity bar (above the Output toggle): sun icon switches to light, moon icon switches back to dark. Dark stays the default; the choice is saved in the settings (`theme_mode`). Theme colors are now a runtime `Palette` (`DARK_PALETTE` / `LIGHT_PALETTE`, VS Code Dark Modern / Light Modern) read through `theme::pal()`; ref pills, info banner and syntax highlighting (`InspiredGitHub` in light mode) follow the theme
 - Quick pick (branch checkout, command palette): the list now grows with the window height (it was fixed at 320 px), minimum stays 320 px
 - Checkout: choosing a remote branch (e.g. `origin/master`) when a local branch with the same name exists now switches to the local branch instead of failing with "a branch named ... already exists"
 - Quick pick (branch checkout, command palette): the whole row is now clickable; label and detail texts are no longer selectable, so they do not swallow the click

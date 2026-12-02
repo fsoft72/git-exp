@@ -3,7 +3,7 @@ use crate::git::graph::CommitDetails;
 use crate::i18n::{Language, tr};
 use crate::settings::DiffViewMode;
 use crate::state::{AppState, CenterTab, QuickPickKind, QuickPickState};
-use crate::theme::{Codicon, VsCodeTheme, codicon_button, codicon_text_button};
+use crate::theme::{Codicon, pal, codicon_button, codicon_text_button};
 use egui::{
     Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, RichText, Sense, Stroke, Vec2,
     text::LayoutJob,
@@ -11,7 +11,7 @@ use egui::{
 
 pub fn render_center_panel(ctx: &egui::Context, state: &mut AppState) {
     egui::CentralPanel::default()
-        .frame(egui::Frame::NONE.fill(VsCodeTheme::EDITOR_BG))
+        .frame(egui::Frame::NONE.fill(pal().editor_bg))
         .show(ctx, |ui| {
             if state.open_tabs.is_empty() {
                 render_empty_editor_watermark(ui, state);
@@ -43,8 +43,8 @@ pub fn render_center_panel(ctx: &egui::Context, state: &mut AppState) {
 fn render_editor_tab_bar(ui: &mut egui::Ui, state: &mut AppState) {
     let tab_bar_h = 35.0;
     egui::Frame::NONE
-        .fill(VsCodeTheme::EDITOR_TAB_BAR_BG)
-        .stroke(Stroke::new(1.0_f32, VsCodeTheme::BORDER))
+        .fill(pal().editor_tab_bar_bg)
+        .stroke(Stroke::new(1.0_f32, pal().border))
         .show(ui, |ui| {
             ui.set_height(tab_bar_h);
             egui::ScrollArea::horizontal()
@@ -66,11 +66,11 @@ fn render_editor_tab_bar(ui: &mut egui::Ui, state: &mut AppState) {
                             let hovered = resp.hovered() || ui.rect_contains_pointer(rect);
 
                             let bg = if is_active {
-                                VsCodeTheme::EDITOR_TAB_ACTIVE_BG
+                                pal().editor_tab_active_bg
                             } else if hovered {
-                                VsCodeTheme::LIST_HOVER_BG
+                                pal().list_hover_bg
                             } else {
-                                VsCodeTheme::EDITOR_TAB_INACTIVE_BG
+                                pal().editor_tab_inactive_bg
                             };
                             ui.painter().rect_filled(rect, CornerRadius::ZERO, bg);
 
@@ -80,7 +80,7 @@ fn render_editor_tab_bar(ui: &mut egui::Ui, state: &mut AppState) {
                                     Pos2::new(rect.right(), rect.top()),
                                     Pos2::new(rect.right(), rect.bottom()),
                                 ],
-                                Stroke::new(1.0_f32, VsCodeTheme::BORDER),
+                                Stroke::new(1.0_f32, pal().border),
                             );
 
                             // Linea superiore blu di tab attivo
@@ -92,7 +92,7 @@ fn render_editor_tab_bar(ui: &mut egui::Ui, state: &mut AppState) {
                                 ui.painter().rect_filled(
                                     top_bar,
                                     CornerRadius::ZERO,
-                                    VsCodeTheme::FOCUS_BORDER,
+                                    pal().focus_border,
                                 );
                             }
 
@@ -105,9 +105,9 @@ fn render_editor_tab_bar(ui: &mut egui::Ui, state: &mut AppState) {
                             tab_ui.add(
                                 egui::Label::new(
                                     RichText::new(&title).size(12.0).color(if is_active {
-                                        VsCodeTheme::TEXT_BRIGHT
+                                        pal().text_bright
                                     } else {
-                                        VsCodeTheme::TEXT_MUTED
+                                        pal().text_muted
                                     }),
                                 )
                                 .truncate(),
@@ -157,8 +157,8 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
     let lang = state.settings.language;
     // 1. Breadcrumb & Toolbar del Diff Editor
     egui::Frame::NONE
-        .fill(VsCodeTheme::EDITOR_BG)
-        .stroke(Stroke::new(1.0_f32, VsCodeTheme::BORDER))
+        .fill(pal().editor_bg)
+        .stroke(Stroke::new(1.0_f32, pal().border))
         .inner_margin(egui::Margin::symmetric(10, 4))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
@@ -167,7 +167,7 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
                 ui.label(
                     RichText::new(breadcrumb)
                         .size(12.0)
-                        .color(VsCodeTheme::TEXT_MUTED),
+                        .color(pal().text_muted),
                 );
 
                 ui.add_space(8.0);
@@ -175,13 +175,13 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
                     RichText::new(format!("+{}", diff.additions))
                         .size(11.5)
                         .strong()
-                        .color(VsCodeTheme::GIT_ADDED),
+                        .color(pal().git_added),
                 );
                 ui.label(
                     RichText::new(format!("-{}", diff.deletions))
                         .size(11.5)
                         .strong()
-                        .color(VsCodeTheme::GIT_DELETED),
+                        .color(pal().git_deleted),
                 );
 
                 // Controlli a destra nella toolbar del Diff Editor
@@ -193,11 +193,11 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
                         Codicon::DiffInline,
                         tr(lang, "Inline", "In linea"),
                         if !is_sbs {
-                            VsCodeTheme::LIST_ACTIVE_SELECTION_BG
+                            pal().list_active_selection_bg
                         } else {
                             Color32::TRANSPARENT
                         },
-                        VsCodeTheme::TEXT_PRIMARY,
+                        pal().text_primary,
                         Vec2::new(68.0, 20.0),
                         CornerRadius::same(3),
                     )
@@ -212,11 +212,11 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
                         Codicon::SplitHorizontal,
                         tr(lang, "Side-by-Side", "Affiancata"),
                         if is_sbs {
-                            VsCodeTheme::LIST_ACTIVE_SELECTION_BG
+                            pal().list_active_selection_bg
                         } else {
                             Color32::TRANSPARENT
                         },
-                        VsCodeTheme::TEXT_PRIMARY,
+                        pal().text_primary,
                         Vec2::new(98.0, 20.0),
                         CornerRadius::same(3),
                     )
@@ -315,7 +315,7 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
                                 hunk_cnt
                             ))
                             .size(11.0)
-                            .color(VsCodeTheme::TEXT_MUTED),
+                            .color(pal().text_muted),
                         );
                     }
                 });
@@ -331,7 +331,7 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
                     "File binario modificato - impossibile mostrare il diff testuale.",
                 ))
                 .size(13.0)
-                .color(VsCodeTheme::TEXT_MUTED),
+                .color(pal().text_muted),
             );
         });
         return;
@@ -346,7 +346,7 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
                     "Nessuna modifica testuale da visualizzare in questa vista.",
                 ))
                 .size(13.0)
-                .color(VsCodeTheme::TEXT_MUTED),
+                .color(pal().text_muted),
             );
         });
         return;
@@ -354,7 +354,7 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
 
     // Banner informativo per la selezione di singole righe
     egui::Frame::NONE
-        .fill(Color32::from_rgb(0x1B, 0x22, 0x28))
+        .fill(pal().info_banner_bg)
         .inner_margin(egui::Margin::symmetric(10, 3))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
@@ -365,7 +365,7 @@ fn render_diff_tab(ui: &mut egui::Ui, state: &mut AppState, diff: &FileDiff) {
                         "Suggerimento: Clicca su qualsiasi riga aggiunta (+) o rimossa (-) per selezionare singole righe per Stage / Unstage / Ripristino parziale.",
                     ))
                     .size(11.0)
-                    .color(VsCodeTheme::TEXT_MUTED),
+                    .color(pal().text_muted),
                 );
             });
         });
@@ -398,8 +398,8 @@ fn render_hunk_block(
 
     // 1. Barra Header dell'Hunk
     let header_frame = egui::Frame::NONE
-        .fill(VsCodeTheme::DIFF_HUNK_HEADER_BG)
-        .stroke(Stroke::new(1.0_f32, VsCodeTheme::BORDER))
+        .fill(pal().diff_hunk_header_bg)
+        .stroke(Stroke::new(1.0_f32, pal().border))
         .inner_margin(egui::Margin::symmetric(10, 4));
 
     let resp = header_frame.show(ui, |ui| {
@@ -420,7 +420,7 @@ fn render_hunk_block(
                     RichText::new(&hunk.section_context)
                         .monospace()
                         .size(12.0)
-                        .color(VsCodeTheme::TEXT_MUTED),
+                        .color(pal().text_muted),
                 );
             }
 
@@ -431,7 +431,7 @@ fn render_hunk_block(
                         if hunk_pill_button(
                             ui,
                             "+ Stage Hunk",
-                            VsCodeTheme::ACCENT_BLUE,
+                            pal().accent_blue,
                             tr(
                                 lang,
                                 "Stage this entire hunk (git apply --cached)",
@@ -453,7 +453,7 @@ fn render_hunk_block(
                         if hunk_pill_button(
                             ui,
                             "- Unstage Hunk",
-                            VsCodeTheme::ACCENT_BLUE,
+                            pal().accent_blue,
                             tr(
                                 lang,
                                 "Unstage this entire hunk (git apply --cached --reverse)",
@@ -504,7 +504,7 @@ fn render_hunk_block(
                             .small_button(
                                 RichText::new(tr(lang, "Clear", "Pulisci"))
                                     .size(11.0)
-                                    .color(VsCodeTheme::TEXT_MUTED),
+                                    .color(pal().text_muted),
                             )
                             .clicked()
                         {
@@ -665,12 +665,12 @@ fn render_hunk_inline(
             let painter = ui.painter();
 
             let bg = if is_selected {
-                VsCodeTheme::DIFF_SELECTED_LINE_BG
+                pal().diff_selected_line_bg
             } else {
                 match line.kind {
-                    DiffLineKind::Added => VsCodeTheme::DIFF_INSERT_LINE_BG,
-                    DiffLineKind::Removed => VsCodeTheme::DIFF_DELETE_LINE_BG,
-                    DiffLineKind::Context => VsCodeTheme::EDITOR_BG,
+                    DiffLineKind::Added => pal().diff_insert_line_bg,
+                    DiffLineKind::Removed => pal().diff_delete_line_bg,
+                    DiffLineKind::Context => pal().editor_bg,
                 }
             };
             painter.rect_filled(rect, CornerRadius::ZERO, bg);
@@ -679,12 +679,12 @@ fn render_hunk_inline(
                 DiffLineKind::Added => {
                     let g =
                         Rect::from_min_max(rect.min, Pos2::new(rect.left() + 3.0, rect.bottom()));
-                    painter.rect_filled(g, CornerRadius::ZERO, VsCodeTheme::GIT_ADDED);
+                    painter.rect_filled(g, CornerRadius::ZERO, pal().git_added);
                 }
                 DiffLineKind::Removed => {
                     let g =
                         Rect::from_min_max(rect.min, Pos2::new(rect.left() + 3.0, rect.bottom()));
-                    painter.rect_filled(g, CornerRadius::ZERO, VsCodeTheme::GIT_DELETED);
+                    painter.rect_filled(g, CornerRadius::ZERO, pal().git_deleted);
                 }
                 DiffLineKind::Context => {}
             }
@@ -708,15 +708,15 @@ fn render_hunk_inline(
                 gutter_text,
                 FontId::new(12.0, FontFamily::Monospace),
                 if is_selected {
-                    VsCodeTheme::TEXT_BRIGHT
+                    pal().text_bright
                 } else {
-                    VsCodeTheme::TEXT_MUTED
+                    pal().text_muted
                 },
             );
             painter.galley(
                 Pos2::new(rect.left() + 6.0, rect.top() + 2.0),
                 gutter_galley,
-                VsCodeTheme::TEXT_MUTED,
+                pal().text_muted,
             );
 
             let code_x = rect.left() + 92.0;
@@ -764,7 +764,7 @@ fn render_hunk_side_by_side(
                     Pos2::new(row_rect.left() + half_w + 1.0, row_rect.top()),
                     Pos2::new(row_rect.left() + half_w + 1.0, row_rect.bottom()),
                 ],
-                Stroke::new(1.0_f32, VsCodeTheme::BORDER),
+                Stroke::new(1.0_f32, pal().border),
             );
         }
 
@@ -798,7 +798,7 @@ fn render_sbs_cell(
     let Some(c) = cell else {
         if ui.is_rect_visible(rect) {
             ui.painter()
-                .rect_filled(rect, CornerRadius::ZERO, VsCodeTheme::DIFF_EMPTY_FILL_BG);
+                .rect_filled(rect, CornerRadius::ZERO, pal().diff_empty_fill_bg);
         }
         return;
     };
@@ -825,12 +825,12 @@ fn render_sbs_cell(
         let painter = ui.painter().with_clip_rect(rect);
 
         let bg = if is_selected {
-            VsCodeTheme::DIFF_SELECTED_LINE_BG
+            pal().diff_selected_line_bg
         } else {
             match c.kind {
-                DiffLineKind::Added => VsCodeTheme::DIFF_INSERT_LINE_BG,
-                DiffLineKind::Removed => VsCodeTheme::DIFF_DELETE_LINE_BG,
-                DiffLineKind::Context => VsCodeTheme::EDITOR_BG,
+                DiffLineKind::Added => pal().diff_insert_line_bg,
+                DiffLineKind::Removed => pal().diff_delete_line_bg,
+                DiffLineKind::Context => pal().editor_bg,
             }
         };
         painter.rect_filled(rect, CornerRadius::ZERO, bg);
@@ -840,14 +840,14 @@ fn render_sbs_cell(
                 painter.rect_filled(
                     Rect::from_min_max(rect.min, Pos2::new(rect.left() + 3.0, rect.bottom())),
                     CornerRadius::ZERO,
-                    VsCodeTheme::GIT_ADDED,
+                    pal().git_added,
                 );
             }
             DiffLineKind::Removed => {
                 painter.rect_filled(
                     Rect::from_min_max(rect.min, Pos2::new(rect.left() + 3.0, rect.bottom())),
                     CornerRadius::ZERO,
-                    VsCodeTheme::GIT_DELETED,
+                    pal().git_deleted,
                 );
             }
             DiffLineKind::Context => {}
@@ -863,15 +863,15 @@ fn render_sbs_cell(
             ln_text,
             FontId::new(12.0, FontFamily::Monospace),
             if is_selected {
-                VsCodeTheme::TEXT_BRIGHT
+                pal().text_bright
             } else {
-                VsCodeTheme::TEXT_MUTED
+                pal().text_muted
             },
         );
         painter.galley(
             Pos2::new(rect.left() + 5.0, rect.top() + 2.0),
             ln_galley,
-            VsCodeTheme::TEXT_MUTED,
+            pal().text_muted,
         );
 
         draw_highlighted_code_line(
@@ -913,7 +913,7 @@ fn draw_highlighted_code_line(
         );
     }
     let galley = painter.layout_job(job);
-    painter.galley(pos, galley, VsCodeTheme::TEXT_PRIMARY);
+    painter.galley(pos, galley, pal().text_primary);
 }
 
 fn hunk_pill_button(ui: &mut egui::Ui, label: &str, bg: Color32, tooltip: &str) -> bool {
@@ -943,7 +943,7 @@ fn render_commit_inspector_tab(
                             .monospace()
                             .size(14.0)
                             .strong()
-                            .color(VsCodeTheme::TEXT_BRIGHT),
+                            .color(pal().text_bright),
                     );
                     ui.add_space(4.0);
                     ui.label(
@@ -954,7 +954,7 @@ fn render_commit_inspector_tab(
                             details.email
                         ))
                         .size(12.5)
-                        .color(VsCodeTheme::TEXT_PRIMARY),
+                        .color(pal().text_primary),
                     );
                     ui.label(
                         RichText::new(format!(
@@ -963,7 +963,7 @@ fn render_commit_inspector_tab(
                             details.date
                         ))
                         .size(12.0)
-                        .color(VsCodeTheme::TEXT_MUTED),
+                        .color(pal().text_muted),
                     );
                     if !details.parents.is_empty() {
                         ui.label(
@@ -974,14 +974,14 @@ fn render_commit_inspector_tab(
                             ))
                             .size(12.0)
                             .monospace()
-                            .color(VsCodeTheme::TEXT_MUTED),
+                            .color(pal().text_muted),
                         );
                     }
 
                     ui.add_space(12.0);
                     egui::Frame::NONE
-                        .fill(VsCodeTheme::INPUT_BG)
-                        .stroke(Stroke::new(1.0_f32, VsCodeTheme::BORDER))
+                        .fill(pal().input_bg)
+                        .stroke(Stroke::new(1.0_f32, pal().border))
                         .corner_radius(CornerRadius::same(4))
                         .inner_margin(egui::Margin::same(10))
                         .show(ui, |ui| {
@@ -989,7 +989,7 @@ fn render_commit_inspector_tab(
                             ui.label(
                                 RichText::new(&details.message)
                                     .size(13.0)
-                                    .color(VsCodeTheme::TEXT_BRIGHT),
+                                    .color(pal().text_bright),
                             );
                         });
 
@@ -1006,7 +1006,7 @@ fn render_commit_inspector_tab(
                         ))
                         .size(11.5)
                         .strong()
-                        .color(VsCodeTheme::TEXT_MUTED),
+                        .color(pal().text_muted),
                     );
                     ui.add_space(6.0);
 
@@ -1052,7 +1052,7 @@ fn render_file_editor_tab(
         ui.label(
             RichText::new(format!("{}: {}", tr(lang, "Editing", "Modifica"), path))
                 .size(12.0)
-                .color(VsCodeTheme::TEXT_MUTED),
+                .color(pal().text_muted),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_space(10.0);
@@ -1060,7 +1060,7 @@ fn render_file_editor_tab(
                 ui,
                 Codicon::Save,
                 tr(lang, "Save (Ctrl+S)", "Salva (Ctrl+S)"),
-                VsCodeTheme::ACCENT_BLUE,
+                pal().accent_blue,
                 Color32::WHITE,
                 Vec2::new(115.0, 24.0),
                 CornerRadius::same(3),
@@ -1104,10 +1104,10 @@ fn render_empty_editor_watermark(ui: &mut egui::Ui, state: &mut AppState) {
             let title_text = RichText::new("Git-Exp")
                 .size(24.0)
                 .strong()
-                .color(VsCodeTheme::TEXT_BRIGHT);
+                .color(pal().text_bright);
             let version_text = RichText::new(format!("v{}", env!("CARGO_PKG_VERSION")))
                 .size(13.0)
-                .color(VsCodeTheme::TEXT_MUTED);
+                .color(pal().text_muted);
             let title_galley = egui::WidgetText::from(title_text.clone())
                 .into_galley(ui, None, f32::INFINITY, egui::TextStyle::Heading);
             let version_galley = egui::WidgetText::from(version_text.clone())
@@ -1135,7 +1135,7 @@ fn render_empty_editor_watermark(ui: &mut egui::Ui, state: &mut AppState) {
             ui.label(
                 RichText::new(tr(lang, "By Fabio Rotondo", "Di Fabio Rotondo"))
                     .size(13.0)
-                    .color(VsCodeTheme::TEXT_MUTED),
+                    .color(pal().text_muted),
             );
             ui.add_space(14.0);
             ui.label(
@@ -1145,7 +1145,7 @@ fn render_empty_editor_watermark(ui: &mut egui::Ui, state: &mut AppState) {
                     "Questo software è Open Source sotto licenza MIT.",
                 ))
                 .size(12.5)
-                .color(VsCodeTheme::TEXT_MUTED),
+                .color(pal().text_muted),
             );
             ui.add_space(8.0);
             let link_resp = ui.hyperlink_to(
@@ -1163,14 +1163,14 @@ fn render_empty_editor_watermark(ui: &mut egui::Ui, state: &mut AppState) {
                     "Clicca su qualsiasi file nella barra Controllo Sorgente per ispezionarne il Diff",
                 ))
                 .size(13.0)
-                .color(VsCodeTheme::TEXT_MUTED),
+                .color(pal().text_muted),
             );
             ui.add_space(16.0);
             ui.label(
                 RichText::new(tr(lang, "Shortcuts:", "Scorciatoie:"))
                     .size(12.0)
                     .strong()
-                    .color(VsCodeTheme::TEXT_MUTED),
+                    .color(pal().text_muted),
             );
             ui.label(
                 RichText::new(tr(
@@ -1179,7 +1179,7 @@ fn render_empty_editor_watermark(ui: &mut egui::Ui, state: &mut AppState) {
                     "- Ctrl+Shift+P  :  Apri Palette Comandi Git / Quick Pick",
                 ))
                 .size(12.0)
-                .color(VsCodeTheme::TEXT_DIM),
+                .color(pal().text_dim),
             );
             ui.label(
                 RichText::new(tr(
@@ -1188,7 +1188,7 @@ fn render_empty_editor_watermark(ui: &mut egui::Ui, state: &mut AppState) {
                     "- Ctrl+Invio    :  Esegui commit delle modifiche",
                 ))
                 .size(12.0)
-                .color(VsCodeTheme::TEXT_DIM),
+                .color(pal().text_dim),
             );
             ui.label(
                 RichText::new(tr(
@@ -1197,7 +1197,7 @@ fn render_empty_editor_watermark(ui: &mut egui::Ui, state: &mut AppState) {
                     "- Clicca sul Branch nella Barra di Stato  :  Checkout / Crea Branch",
                 ))
                 .size(12.0)
-                .color(VsCodeTheme::TEXT_DIM),
+                .color(pal().text_dim),
             );
 
             if state.repo_path.is_none() {
@@ -1211,7 +1211,7 @@ fn render_empty_editor_watermark(ui: &mut egui::Ui, state: &mut AppState) {
                         "Open Repository Folder...",
                         "Apri Cartella Repository...",
                     ),
-                    VsCodeTheme::ACCENT_BLUE,
+                    pal().accent_blue,
                     Color32::WHITE,
                     Vec2::new(220.0, 30.0),
                     CornerRadius::same(3),
